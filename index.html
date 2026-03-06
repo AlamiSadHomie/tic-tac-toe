@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tic Tac Toe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0b1220;
+      --surface: #111827;
+      --surface2: #1a2335;
+      --border: #1f2d42;
+      --text: #ffffff;
+      --text-muted: #6b7a94;
+      --x-color: #60a5fa;
+      --o-color: #f472b6;
+      --green: #22c55e;
+      --green-bg: #052e16;
+      --radius-board: 20px;
+      --radius-cell: 14px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      line-height: 1.55;
+      letter-spacing: 0.01em;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Header ── */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px clamp(16px, 4vw, 28px);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    header .logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    header .turn-badge {
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: color 0.3s;
+    }
+
+    header .turn-badge span {
+      color: var(--x-color);
+      transition: color 0.3s;
+    }
+
+    /* ── Main Title ── */
+    .title-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 22px clamp(16px, 4vw, 28px) 14px;
+    }
+
+    .title-bar h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.005em;
+    }
+
+    /* ── Win Banner ── */
+    .win-banner {
+      margin: 0 24px 4px;
+      background: var(--green-bg);
+      border: 1px solid var(--green);
+      border-radius: 10px;
+      padding: 12px 18px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--green);
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 0.3s, transform 0.3s;
+      pointer-events: none;
+      line-height: 1.45;
+      letter-spacing: 0.02em;
+    }
+
+    .win-banner.visible {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .win-banner .win-pill {
+      background: var(--green);
+      color: #fff;
+      font-family: 'Syne', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.06em;
+      flex-shrink: 0;
+    }
+
+    .draw-banner {
+      border-color: #f59e0b;
+      background: #1c1400;
+      color: #f59e0b;
+    }
+
+    .draw-banner .win-pill {
+      background: #f59e0b;
+    }
+
+    /* ── Play Area ── */
+    .play-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 24px;
+    }
+
+    /* ── Board ── */
+    .board-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 24px;
+      width: min(440px, 94vw);
+    }
+
+    .board {
+      background: var(--surface);
+      border-radius: var(--radius-board);
+      padding: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      box-shadow: 0 24px 48px rgba(0,0,0,0.5);
+      width: 100%;
+      max-width: 380px;
+      min-width: 300px;
+    }
+
+    .cell {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-cell);
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(28px, 8vw, 48px);
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s, border-color 0.2s;
+      user-select: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cell:hover:not(.taken) {
+      background: #1f2d42;
+      border-color: #2d3f5a;
+      transform: scale(1.04);
+    }
+
+    .cell.taken { cursor: default; }
+
+    .cell .mark {
+      opacity: 0;
+      transform: scale(0.3) rotate(-15deg);
+      transition: opacity 0.25s, transform 0.25s;
+    }
+
+    .cell.taken .mark {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+    }
+
+    .cell.x-cell .mark { color: var(--x-color); }
+    .cell.o-cell .mark {
+      color: var(--o-color);
+      letter-spacing: 0.03em;
+      transform: scale(1.08) rotate(0deg);
+    }
+
+    .cell.winning {
+      background: #0f1e2e;
+      border-color: var(--x-color);
+      animation: glow-x 1.2s ease-in-out infinite alternate;
+    }
+
+    .cell.winning.o-cell {
+      border-color: var(--o-color);
+      animation: glow-o 1.2s ease-in-out infinite alternate;
+    }
+
+    @keyframes glow-x {
+      from { box-shadow: 0 0 6px rgba(96,165,250,0.3); }
+      to   { box-shadow: 0 0 18px rgba(96,165,250,0.7); }
+    }
+
+    @keyframes glow-o {
+      from { box-shadow: 0 0 6px rgba(244,114,182,0.3); }
+      to   { box-shadow: 0 0 18px rgba(244,114,182,0.7); }
+    }
+
+    /* ── Buttons ── */
+    .btn-row {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      padding: 22px clamp(16px, 4vw, 28px) 34px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 10px 24px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s, opacity 0.15s;
+    }
+
+    .btn:active { transform: scale(0.96); }
+
+    .btn-reset {
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green);
+    }
+
+    .btn-reset:hover { background: #16a34a; }
+
+    .btn-new {
+      background: transparent;
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-new:hover { background: var(--surface2); }
+
+    .btn-ai {
+      background: #1f2d42;
+      color: var(--o-color);
+      border-color: #2d3f5a;
+    }
+
+    .btn-ai:hover { background: #273753; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <span class="logo">TicTacToe</span>
+    <span class="turn-badge" id="turnBadge"><span id="turnLetter">X</span>'s turn</span>
+  </header>
+
+  <div class="title-bar">
+    <h1>Tic Tac Toe</h1>
+  </div>
+
+  <div class="win-banner" id="winBanner">
+    <span class="win-pill" id="bannerPill">WIN</span>
+    <span id="bannerMsg">X wins! Tap New Match to play again.</span>
+  </div>
+
+  <div class="play-area">
+    <div class="board-wrap">
+      <div class="board" id="board">
+        <!-- 9 cells rendered by JS -->
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-ai" onclick="startVsAi()">VS AI</button>
+      <button class="btn btn-reset" onclick="resetGame()">Reset Game</button>
+      <button class="btn btn-new" onclick="newMatch()">New Match</button>
+    </div>
+  </div>
+
+  <script>
+    const WINS = [
+      [0,1,2],[3,4,5],[6,7,8],
+      [0,3,6],[1,4,7],[2,5,8],
+      [0,4,8],[2,4,6]
+    ];
+
+    let board = Array(9).fill(null);
+    let current = 'X';
+    let gameOver = false;
+    let aiActive = false;
+    let aiSymbol = null;
+    let humanSymbol = null;
+
+    function render() {
+      const boardEl = document.getElementById('board');
+      boardEl.innerHTML = '';
+      board.forEach((val, i) => {
+        const cell = document.createElement('div');
+        cell.className = 'cell' + (val ? ` taken ${val.toLowerCase()}-cell` : '');
+        cell.innerHTML = `<span class="mark">${val || ''}</span>`;
+        cell.onclick = () => handleClick(i);
+        boardEl.appendChild(cell);
+      });
+    }
+
+    function handleClick(i) {
+      if (gameOver || board[i]) return;
+      if (aiActive && current !== humanSymbol) return;
+
+      board[i] = current;
+      const player = current;
+      render();
+
+      const win = checkWin();
+      if (win) {
+        highlightWin(win);
+        showBanner(`${player} wins! Tap New Match to play again.`, 'win');
+        updateTurnBadge(null);
+        gameOver = true;
+        aiActive = false;
+      } else if (board.every(c => c)) {
+        showBanner("It's a draw! Tap New Match to play again.", 'draw');
+        updateTurnBadge(null);
+        gameOver = true;
+        aiActive = false;
+      } else {
+        current = current === 'X' ? 'O' : 'X';
+        updateTurnBadge(current);
+        if (aiActive && current === aiSymbol) {
+          setTimeout(aiMove, 350);
+        }
+      }
+    }
+
+    function checkWin() {
+      for (const [a,b,c] of WINS) {
+        if (board[a] && board[a] === board[b] && board[a] === board[c]) return [a,b,c];
+      }
+      return null;
+    }
+
+    function highlightWin(cells) {
+      const allCells = document.querySelectorAll('.cell');
+      cells.forEach(i => allCells[i].classList.add('winning'));
+    }
+
+    function showBanner(msg, type) {
+      const banner = document.getElementById('winBanner');
+      const pill = document.getElementById('bannerPill');
+      const msgEl = document.getElementById('bannerMsg');
+      msgEl.textContent = msg;
+      banner.className = 'win-banner visible' + (type === 'draw' ? ' draw-banner' : '');
+      pill.textContent = type === 'draw' ? 'DRAW' : 'WIN';
+    }
+
+    function hideBanner() {
+      document.getElementById('winBanner').className = 'win-banner';
+    }
+
+    function updateTurnBadge(player) {
+      const badge = document.getElementById('turnBadge');
+      const letter = document.getElementById('turnLetter');
+      if (!player) {
+        badge.style.opacity = '0.3';
+        return;
+      }
+      badge.style.opacity = '1';
+      letter.textContent = player;
+      letter.style.color = player === 'X' ? 'var(--x-color)' : 'var(--o-color)';
+    }
+
+    function aiMove() {
+      if (gameOver || !aiActive) return;
+      const empties = board.map((v, idx) => v ? null : idx).filter(v => v !== null);
+      if (!empties.length) return;
+      const move = empties[Math.floor(Math.random() * empties.length)];
+      board[move] = aiSymbol;
+      const player = aiSymbol;
+      render();
+
+      const win = checkWin();
+      if (win) {
+        highlightWin(win);
+        showBanner(`${player} (AI) wins! Tap New Match to play again.`, 'win');
+        updateTurnBadge(null);
+        gameOver = true;
+        aiActive = false;
+      } else if (board.every(c => c)) {
+        showBanner("It's a draw! Tap New Match to play again.", 'draw');
+        updateTurnBadge(null);
+        gameOver = true;
+        aiActive = false;
+      } else {
+        current = humanSymbol;
+        updateTurnBadge(current);
+      }
+    }
+
+    function resetGame(keepAi = false) {
+      board = Array(9).fill(null);
+      current = 'X';
+      gameOver = false;
+      hideBanner();
+      updateTurnBadge('X');
+      render();
+      if (keepAi && aiActive && aiSymbol === 'X') {
+        setTimeout(aiMove, 350);
+      }
+    }
+
+    function startVsAi() {
+      aiActive = true;
+      aiSymbol = Math.random() < 0.5 ? 'X' : 'O';
+      humanSymbol = aiSymbol === 'X' ? 'O' : 'X';
+      resetGame(true);
+      const starter = aiSymbol === 'X' ? 'AI starts as X' : 'You start as X';
+      showBanner(`${starter}.`, aiSymbol === 'X' ? 'draw' : 'win');
+    }
+
+    function newMatch() {
+      aiActive = false;
+      aiSymbol = null;
+      humanSymbol = null;
+      resetGame();
+    }
+
+    // Init
+    updateTurnBadge('X');
+    render();
+  </script>
+</body>
+</html>
