@@ -11,18 +11,34 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg: #0b1220;
-      --surface: #111827;
-      --surface2: #1a2335;
-      --border: #1f2d42;
-      --text: #ffffff;
-      --text-muted: #6b7a94;
-      --x-color: #60a5fa;
-      --o-color: #f472b6;
-      --green: #22c55e;
-      --green-bg: #052e16;
+      --bg: #0f0f11;
+      --surface: #161618;
+      --surface2: #1f1f23;
+      --border: #26262b;
+      --text: #e7e7ea;
+      --text-muted: #9a9aa0;
+      --accent: #d6d6da;
+      --accent-strong: #f3f3f5;
+      --accent-muted: #b4b4b9;
+      --x-color: #f3f3f5;
+      --o-color: #b4b4b9;
       --radius-board: 20px;
       --radius-cell: 14px;
+    }
+
+    /* Color theme overrides */
+    :root[data-theme="color"] {
+      --bg: #0c1023;
+      --surface: #111632;
+      --surface2: #161c3d;
+      --border: #1f2a55;
+      --text: #e7edff;
+      --text-muted: #9fb2d9;
+      --accent: #5dd1ff;
+      --accent-strong: #8de2ff;
+      --accent-muted: #3ca3ff;
+      --x-color: #ff9f5f;
+      --o-color: #8de2ff;
     }
 
     body {
@@ -44,6 +60,13 @@
       padding: 14px clamp(16px, 4vw, 28px);
       border-bottom: 1px solid var(--border);
       background: var(--surface);
+      gap: 12px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
 
     header .logo {
@@ -64,7 +87,7 @@
     }
 
     header .turn-badge span {
-      color: var(--x-color);
+      color: var(--accent);
       transition: color 0.3s;
     }
 
@@ -86,8 +109,8 @@
     /* ── Win Banner ── */
     .win-banner {
       margin: 0 24px 4px;
-      background: var(--green-bg);
-      border: 1px solid var(--green);
+      background: #141416;
+      border: 1px solid var(--accent);
       border-radius: 10px;
       padding: 12px 18px;
       display: none;
@@ -95,7 +118,7 @@
       gap: 10px;
       font-size: 13px;
       font-weight: 500;
-      color: var(--green);
+      color: var(--accent);
       opacity: 0;
       transform: translateY(-6px);
       transition: opacity 0.3s, transform 0.3s;
@@ -112,8 +135,8 @@
     }
 
     .win-banner .win-pill {
-      background: var(--green);
-      color: #fff;
+      background: var(--accent);
+      color: #0c0c0e;
       font-family: 'Syne', sans-serif;
       font-size: 11px;
       font-weight: 800;
@@ -124,13 +147,24 @@
     }
 
     .draw-banner {
-      border-color: #f59e0b;
-      background: #1c1400;
-      color: #f59e0b;
+      border-color: var(--accent-muted);
+      background: #18181b;
+      color: var(--accent-muted);
     }
 
     .draw-banner .win-pill {
-      background: #f59e0b;
+      background: var(--accent-muted);
+    }
+
+    .info-banner {
+      border-color: var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .info-banner .win-pill {
+      background: var(--border);
+      color: var(--text-muted);
     }
 
     /* ── Play Area ── */
@@ -185,8 +219,8 @@
     }
 
     .cell:hover:not(.taken) {
-      background: #1f2d42;
-      border-color: #2d3f5a;
+      background: #25252a;
+      border-color: #303036;
       transform: scale(1.04);
     }
 
@@ -203,32 +237,32 @@
       transform: scale(1) rotate(0deg);
     }
 
-    .cell.x-cell .mark { color: var(--x-color); }
+    .cell.x-cell .mark { color: var(--accent-strong); }
     .cell.o-cell .mark {
-      color: var(--o-color);
+      color: var(--accent-muted);
       letter-spacing: 0.03em;
       transform: scale(1.08) rotate(0deg);
     }
 
     .cell.winning {
-      background: #0f1e2e;
-      border-color: var(--x-color);
+      background: #1c1c20;
+      border-color: var(--accent);
       animation: glow-x 1.2s ease-in-out infinite alternate;
     }
 
     .cell.winning.o-cell {
-      border-color: var(--o-color);
+      border-color: var(--accent-muted);
       animation: glow-o 1.2s ease-in-out infinite alternate;
     }
 
     @keyframes glow-x {
-      from { box-shadow: 0 0 6px rgba(96,165,250,0.3); }
-      to   { box-shadow: 0 0 18px rgba(96,165,250,0.7); }
+      from { box-shadow: 0 0 6px rgba(214,214,218,0.25); }
+      to   { box-shadow: 0 0 18px rgba(214,214,218,0.6); }
     }
 
     @keyframes glow-o {
-      from { box-shadow: 0 0 6px rgba(244,114,182,0.3); }
-      to   { box-shadow: 0 0 18px rgba(244,114,182,0.7); }
+      from { box-shadow: 0 0 6px rgba(180,180,185,0.25); }
+      to   { box-shadow: 0 0 18px rgba(180,180,185,0.6); }
     }
 
     /* ── Buttons ── */
@@ -255,12 +289,12 @@
     .btn:active { transform: scale(0.96); }
 
     .btn-reset {
-      background: var(--green);
-      color: #fff;
-      border-color: var(--green);
+      background: var(--accent);
+      color: #0c0c0e;
+      border-color: var(--accent);
     }
 
-    .btn-reset:hover { background: #16a34a; }
+    .btn-reset:hover { background: var(--accent-strong); }
 
     .btn-new {
       background: transparent;
@@ -271,19 +305,69 @@
     .btn-new:hover { background: var(--surface2); }
 
     .btn-ai {
-      background: #1f2d42;
-      color: var(--o-color);
-      border-color: #2d3f5a;
+      background: #202026;
+      color: var(--accent-muted);
+      border-color: #2e2e35;
     }
 
-    .btn-ai:hover { background: #273753; }
+    .btn-ai:hover { background: #292931; }
+
+    .btn-toggle {
+      background: transparent;
+      color: var(--text-muted);
+      border-color: var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-toggle:hover { background: var(--surface2); color: var(--text); }
+
+    .toggle-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 2px var(--border);
+      transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+
+    :root[data-theme="color"] .toggle-dot {
+      background: linear-gradient(135deg, #ff9f5f, #8de2ff);
+      box-shadow: 0 0 0 2px #1f2a55;
+    }
+
+    .emoji-flash {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      font-size: clamp(48px, 10vw, 96px);
+      opacity: 0;
+      transform: scale(0.65);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 30;
+      filter: drop-shadow(0 6px 18px rgba(0,0,0,0.35));
+    }
+
+    .emoji-flash.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
   </style>
 </head>
 <body>
 
   <header>
     <span class="logo">TicTacToe</span>
-    <span class="turn-badge" id="turnBadge"><span id="turnLetter">X</span>'s turn</span>
+    <div class="header-right">
+      <button class="btn btn-toggle" id="themeToggle" aria-label="Toggle color mode"><span class="toggle-dot"></span><span id="themeLabel">Monochrome</span></button>
+      <span class="turn-badge" id="turnBadge"><span id="turnLetter">X</span>'s turn</span>
+    </div>
   </header>
 
   <div class="title-bar">
@@ -310,6 +394,7 @@
   </div>
 
   <script>
+    const THEME_KEY = 'ttt-theme';
     const WINS = [
       [0,1,2],[3,4,5],[6,7,8],
       [0,3,6],[1,4,7],[2,5,8],
@@ -322,6 +407,20 @@
     let aiActive = false;
     let aiSymbol = null;
     let humanSymbol = null;
+    let flashTimeout = null;
+
+    function setTheme(theme) {
+      const isColor = theme === 'color';
+      document.documentElement.dataset.theme = isColor ? 'color' : '';
+      localStorage.setItem(THEME_KEY, isColor ? 'color' : 'mono');
+      const label = document.getElementById('themeLabel');
+      if (label) label.textContent = isColor ? 'Color' : 'Monochrome';
+    }
+
+    function toggleTheme() {
+      const next = document.documentElement.dataset.theme === 'color' ? 'mono' : 'color';
+      setTheme(next);
+    }
 
     function render() {
       const boardEl = document.getElementById('board');
@@ -347,6 +446,10 @@
       if (win) {
         highlightWin(win);
         showBanner(`${player} wins! Tap New Match to play again.`, 'win');
+        if (aiActive) {
+          if (player === humanSymbol) flashEmoji('🎆');
+          else if (player === aiSymbol) flashEmoji('😢');
+        }
         updateTurnBadge(null);
         gameOver = true;
         aiActive = false;
@@ -381,12 +484,30 @@
       const pill = document.getElementById('bannerPill');
       const msgEl = document.getElementById('bannerMsg');
       msgEl.textContent = msg;
-      banner.className = 'win-banner visible' + (type === 'draw' ? ' draw-banner' : '');
-      pill.textContent = type === 'draw' ? 'DRAW' : 'WIN';
+      let extraClass = '';
+      let pillText = 'WIN';
+      if (type === 'draw') {
+        extraClass = ' draw-banner';
+        pillText = 'DRAW';
+      } else if (type === 'info') {
+        extraClass = ' info-banner';
+        pillText = 'INFO';
+      }
+      banner.className = 'win-banner visible' + extraClass;
+      pill.textContent = pillText;
     }
 
     function hideBanner() {
       document.getElementById('winBanner').className = 'win-banner';
+    }
+
+    function flashEmoji(symbol) {
+      const el = document.getElementById('emojiFlash');
+      if (!el) return;
+      el.textContent = symbol;
+      el.classList.add('visible');
+      clearTimeout(flashTimeout);
+      flashTimeout = setTimeout(() => el.classList.remove('visible'), 1100);
     }
 
     function updateTurnBadge(player) {
@@ -414,6 +535,7 @@
       if (win) {
         highlightWin(win);
         showBanner(`${player} (AI) wins! Tap New Match to play again.`, 'win');
+        if (player === aiSymbol) flashEmoji('😢');
         updateTurnBadge(null);
         gameOver = true;
         aiActive = false;
@@ -446,7 +568,7 @@
       humanSymbol = aiSymbol === 'X' ? 'O' : 'X';
       resetGame(true);
       const starter = aiSymbol === 'X' ? 'AI starts as X' : 'You start as X';
-      showBanner(`${starter}.`, aiSymbol === 'X' ? 'draw' : 'win');
+      showBanner(starter, 'info');
     }
 
     function newMatch() {
@@ -457,6 +579,9 @@
     }
 
     // Init
+    const savedTheme = localStorage.getItem(THEME_KEY) || 'mono';
+    setTheme(savedTheme);
+    document.getElementById('themeToggle').addEventListener('click', toggleTheme);
     updateTurnBadge('X');
     render();
   </script>
@@ -466,5 +591,6 @@
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
   <script defer src="/_vercel/insights/script.js"></script>
+  <div class="emoji-flash" id="emojiFlash" aria-hidden="true"></div>
 </body>
 </html>

@@ -1,0 +1,10 @@
+# Exclude local agent notes
+AGENTS.md
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Build artifacts (none currently expected, kept for safety)
+dist/
+node_modules/
