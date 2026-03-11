@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Tic Tac Toe</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -69,7 +70,13 @@
       gap: 12px;
     }
 
-    header .logo {
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand .logo {
       font-family: 'Syne', sans-serif;
       font-size: 14px;
       font-weight: 700;
@@ -363,16 +370,14 @@
 <body>
 
   <header>
-    <span class="logo">TicTacToe</span>
+    <div class="brand">
+      <span class="logo">Tic Tac Toe</span>
+    </div>
     <div class="header-right">
       <button class="btn btn-toggle" id="themeToggle" aria-label="Toggle color mode"><span class="toggle-dot"></span><span id="themeLabel">Monochrome</span></button>
       <span class="turn-badge" id="turnBadge"><span id="turnLetter">X</span>'s turn</span>
     </div>
   </header>
-
-  <div class="title-bar">
-    <h1>Tic Tac Toe</h1>
-  </div>
 
   <div class="win-banner" id="winBanner">
     <span class="win-pill" id="bannerPill">WIN</span>
@@ -534,7 +539,7 @@
       const win = checkWin();
       if (win) {
         highlightWin(win);
-        showBanner(`${player} (AI) wins! Tap New Match to play again.`, 'win');
+        showBanner(`${player} AI wins! Tap New Match to play again.`, 'win');
         if (player === aiSymbol) flashEmoji('😢');
         updateTurnBadge(null);
         gameOver = true;
